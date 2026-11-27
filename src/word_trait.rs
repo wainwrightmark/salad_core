@@ -48,9 +48,10 @@ impl<'a, const GRID_SIZE: usize, LAYOUT: GridLayout<GRID_SIZE>, const BLANKS_ARE
 struct WSIState<const GRID_SIZE: usize> {
     path: Solution<GRID_SIZE>,
     used_tiles: GridSet,
-    indices: ArrayVec<u8, GRID_SIZE>,
-    current_index: u8,
+
     current_tile: GridTile,
+    remaining_adjacencies: GridSet,
+    remaining_adjacencies_stack: ArrayVec<GridSet, GRID_SIZE>,
     char_to_find: Character,
 }
 
@@ -64,11 +65,8 @@ impl<'a, const GRID_SIZE: usize, LAYOUT: GridLayout<GRID_SIZE>, const BLANKS_ARE
 
         loop {
             if let Some(state) = &mut self.state {
-                if let Some(adjacent_tile) = LAYOUT::try_get_nth_adjacent_tile(
-                    state.current_tile,
-                    state.current_index as u32,
-                ) {
-                    state.current_index += 1;
+                if let Some(adjacent_tile) = state.remaining_adjacencies.pop_const() {
+                    let adjacent_tile = GridTile(adjacent_tile as u8);
 
                     if (self.grid[adjacent_tile] == state.char_to_find
                         || (BLANKS_ARE_WILDCARDS && self.grid[adjacent_tile].is_blank()))
@@ -80,8 +78,11 @@ impl<'a, const GRID_SIZE: usize, LAYOUT: GridLayout<GRID_SIZE>, const BLANKS_ARE
                         match self.characters.get(state.path.len() + 1) {
                             Some(c) => {
                                 state.used_tiles.insert_const(state.current_tile.0 as u32);
-                                state.indices.push(state.current_index);
-                                state.current_index = 0;
+                                state
+                                    .remaining_adjacencies_stack
+                                    .push(state.remaining_adjacencies);
+                                state.remaining_adjacencies =
+                                    LAYOUT::get_adjacent_tiles(adjacent_tile);
                                 state.current_tile = adjacent_tile;
                                 state.char_to_find = *c;
                             }
@@ -103,11 +104,11 @@ impl<'a, const GRID_SIZE: usize, LAYOUT: GridLayout<GRID_SIZE>, const BLANKS_ARE
 
                     state.used_tiles.remove_const(ct.0 as u32);
                     state.current_tile = ct;
-                    let Some(ci) = state.indices.pop() else {
+                    let Some(ra) = state.remaining_adjacencies_stack.pop() else {
                         self.state = None;
                         continue;
                     };
-                    state.current_index = ci;
+                    state.remaining_adjacencies = ra;
 
                     state.char_to_find = match self.characters.get(state.path.len() + 1) {
                         Some(c) => *c,
@@ -143,8 +144,8 @@ impl<'a, const GRID_SIZE: usize, LAYOUT: GridLayout<GRID_SIZE>, const BLANKS_ARE
                     self.state = Some(WSIState {
                         path: Default::default(),
                         used_tiles: Default::default(),
-                        indices: Default::default(),
-                        current_index: 0,
+                        remaining_adjacencies_stack: Default::default(),
+                        remaining_adjacencies: LAYOUT::get_adjacent_tiles(first_tile),
                         current_tile: first_tile,
                         char_to_find: *char_to_find,
                     });
