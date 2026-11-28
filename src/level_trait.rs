@@ -2,7 +2,6 @@ use bit_bag::prelude::BitBag;
 use const_sized_bit_set::prelude::*;
 use ustr::Ustr;
 
-use super::word_trait::WordTrait;
 use crate::{
     Character, Grid, GridSet, GridTile, grid_layout::GridLayout, icon_paths::IconPathData,
     prelude::*, special_characters::SpecialCharacters, tile_usages::TileUsages,
@@ -10,7 +9,7 @@ use crate::{
 };
 
 pub trait LevelTrait<const GRID_SIZE: usize>: Clone {
-    type Word: WordTrait<GRID_SIZE>;
+    type Word: BasicWordTrait;
     type Layout: GridLayout<GRID_SIZE>;
 
     fn grid(&self) -> Grid<GRID_SIZE>;
@@ -230,7 +229,7 @@ pub trait LevelTrait<const GRID_SIZE: usize>: Clone {
         }
     }
 
-    fn final_word_score(&self, word: &impl WordTrait<GRID_SIZE>) -> Option<f32> {
+    fn final_word_score(&self, word: &impl BasicWordTrait) -> Option<f32> {
         word.find_solutions::<GRID_SIZE, Self::Layout>(self.grid())
             .flat_map(|solution| {
                 let path_count = crate::possible_paths::count_solution_possible_paths::<
@@ -330,7 +329,7 @@ pub trait LevelTrait<const GRID_SIZE: usize>: Clone {
         const CORNER_TILE_SCORE: f32 = 3.0;
 
         for word in self.words() {
-            let chars = word.characters().len();
+            let chars = word.characters_slice().len();
 
             let layout_central_tiles =
                 Self::Layout::count_tiles_with_positioning(TilePositioning::Center);

@@ -163,9 +163,14 @@ impl<'a, const GRID_SIZE: usize, LAYOUT: GridLayout<GRID_SIZE>, const BLANKS_ARE
 }
 
 pub trait BasicWordTrait: Clone + PartialEq + PartialOrd {
-    //todo move some default methods from WordTrait here
     fn text(&self) -> Ustr;
     fn characters_slice(&self) -> &[Character];
+
+    fn chars_array<const GRID_SIZE: usize>(&self) -> ArrayVec<Character, GRID_SIZE> {
+        let mut av = ArrayVec::new();
+        av.try_extend_from_slice(self.characters_slice()).unwrap();
+        av
+    }
 
     /// Return the letter counts of this word.
     /// Some implementations will store a cached value, others will recalculate it each time
@@ -352,10 +357,6 @@ pub trait WordWithCounts: BasicWordTrait {
     fn letter_counts_value(&self) -> LetterCounts;
 }
 
-pub trait WordTrait<const GRID_SIZE: usize>: BasicWordTrait {
-    fn characters(&self) -> &ArrayVec<Character, GRID_SIZE>;
-}
-
 impl<const GRID_SIZE: usize> BasicWordTrait for CharsArray<GRID_SIZE> {
     fn text(&self) -> Ustr {
         self.iter().join("").into()
@@ -366,12 +367,6 @@ impl<const GRID_SIZE: usize> BasicWordTrait for CharsArray<GRID_SIZE> {
     }
     fn clue(&self) -> Option<Ustr> {
         None
-    }
-}
-
-impl<const GRID_SIZE: usize> WordTrait<GRID_SIZE> for CharsArray<GRID_SIZE> {
-    fn characters(&self) -> &ArrayVec<Character, GRID_SIZE> {
-        &self
     }
 }
 

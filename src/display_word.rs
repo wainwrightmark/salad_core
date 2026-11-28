@@ -1,8 +1,4 @@
-use crate::{
-    character::normalize_characters_array,
-    prelude::*,
-    word_trait::{BasicWordTrait, WordTrait},
-};
+use crate::{character::normalize_characters_array, prelude::*, word_trait::BasicWordTrait};
 use itertools::Itertools;
 use std::{collections::BTreeMap, sync::LazyLock};
 use ustr::Ustr;
@@ -48,12 +44,6 @@ impl<const GRID_SIZE: usize> BasicWordTrait for DisplayWord<GRID_SIZE> {
 
     fn clue(&self) -> Option<Ustr> {
         self.question_text
-    }
-}
-
-impl<const GRID_SIZE: usize> WordTrait<GRID_SIZE> for DisplayWord<GRID_SIZE> {
-    fn characters(&self) -> &CharsArray<GRID_SIZE> {
-        &self.characters
     }
 }
 
