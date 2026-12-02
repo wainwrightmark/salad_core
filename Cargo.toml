@@ -20,7 +20,7 @@ base64 = ">=0.22"
 #simple_color = {path='C:\Source\rust\simple_color'}
 simple_color = {git='https://github.com/wainwrightmark/simple_color'}
 log = ">=0.4"
-const_sized_bit_set = { version = ">=0.5", features = ["serde"] }
+const_sized_bit_set = { version = ">=0.6", features = ["serde"] }
 unicode-normalization = ">=0.1"
 unicode-segmentation = ">=1"
 serde_arrays = ">=0.2"

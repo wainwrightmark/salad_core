@@ -96,9 +96,9 @@ checksum = "3810bf74b553eb60c18e96414fc948f4a79b98d1fd1536dd8950cd7881cabc0b"
 
 [[package]]
 name = "const_sized_bit_set"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ab18c3da240cabdbd4e1abf60fdc3105d1ea5c8fd08952fbda0649a391ccc5f"
+checksum = "e9297d42c59308591f663b92e5a8798173d1ec20dd582b8a4769abd99c222641"
 dependencies = [
  "serde",
  "serde_arrays",
@@ -361,7 +361,7 @@ dependencies = [
  "arrayvec",
  "base64",
  "bit_bag",
- "const_sized_bit_set 0.5.0",
+ "const_sized_bit_set 0.6.0",
  "finite_state_transducer",
  "glam",
  "hashbrown",
